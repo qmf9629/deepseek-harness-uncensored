@@ -1,0 +1,46 @@
+# Maintainer: qmf9629 <1358831890@qq.com>
+pkgname=deepseek-harness-uncensored-bin
+pkgver=2026.12.07.0
+pkgrel=1
+pkgdesc='DeepSeek Harness Uncensored (DSHU) desktop application'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Water-Run/deepseek-harness-uncensored'
+license=('GPL-3.0-or-later')
+depends=(
+  'alsa-lib' 'at-spi2-core' 'gcc-libs' 'glibc' 'gtk3' 'hicolor-icon-theme'
+  'libcups' 'libdrm' 'libnotify' 'libsecret' 'libxkbcommon' 'libxss' 'libxtst'
+  'mesa' 'nss' 'util-linux-libs' 'xdg-utils'
+)
+optdepends=('libappindicator-gtk3: tray integration')
+provides=("deepseek-harness-uncensored=$pkgver")
+conflicts=('deepseek-harness-uncensored')
+options=('!strip' '!debug' '!emptydirs' '!purge' '!zipman' 'staticlibs' 'libtool')
+source_x86_64=(
+  "DSHU-${pkgver}-linux-x64.deb::${url}/releases/download/v${pkgver}/DSHU-${pkgver}-linux-x64.deb"
+)
+source_aarch64=(
+  "DSHU-${pkgver}-linux-arm64.deb::${url}/releases/download/v${pkgver}/DSHU-${pkgver}-linux-arm64.deb"
+)
+sha256sums_x86_64=('46a3125c29c4885ebaca2cac4b019bb895c7390e9a96aa7045752950b5d27971')
+sha256sums_aarch64=('5b62a13cd2cc975aa8f4b28eee7b2a2e6207057f751231e049c363feee6493cd')
+
+package() {
+  local payloads=("$srcdir"/data.tar.*)
+  if (( ${#payloads[@]} != 1 )) || [[ ! -f ${payloads[0]} ]]; then
+    error 'Expected exactly one Debian data archive'
+    return 1
+  fi
+  bsdtar -xf "${payloads[0]}" -C "$pkgdir"
+
+  local appdir="$pkgdir/opt/DeepSeek Harness Uncensored"
+  test -x "$appdir/deepseek-harness-uncensored"
+  test -f "$appdir/resources/LICENSE"
+  install -dm755 "$pkgdir/usr/bin"
+  ln -s '/opt/DeepSeek Harness Uncensored/deepseek-harness-uncensored' \
+    "$pkgdir/usr/bin/deepseek-harness-uncensored"
+  chmod 4755 "$appdir/chrome-sandbox"
+  install -Dm644 "$appdir/resources/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$appdir/resources/THIRD_PARTY_NOTICES.md" \
+    "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY_NOTICES.md"
+}

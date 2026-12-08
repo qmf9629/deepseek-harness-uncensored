@@ -12,6 +12,8 @@
 
 </div>
 
+**Arch Linux / CachyOS**：[pacman 安装包与自动构建说明](packaging/arch/INSTALL.md)。
+
 **DSHU 功能演示**（2 分 39 秒，720p，9.7 MB，中文配音与字幕）。片中展示了写作、旁问与随问、输入预测、余额曲线和跨对话记忆。视频录制于 2026 年 11 月的版本，界面细节以下方截图为准。[视频制作与素材](https://github.com/Water-Run/ft)
 
 https://github.com/user-attachments/assets/69f74147-3377-461c-8ec2-17169bd3ba71
