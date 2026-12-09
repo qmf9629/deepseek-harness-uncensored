@@ -16,9 +16,11 @@ deepseek-harness-uncensored
 
 ## 自动构建
 
-[Arch Linux package](../../.github/workflows/arch-package.yml) 在打包文件推送到 `main` 时构建，每天北京时间 10:29 检查上游最新正式版。GitHub 定时任务可能延迟。手动运行时可填 `upstream_tag`，例如 `v2026.12.07.0`；留空选择最新正式版。发布标签为 `arch-v<上游版本>-<pkgrel>`，发布资产包含两个架构的包、校验清单和构建使用的 PKGBUILD。
+[Arch Linux package](../../.github/workflows/arch-package.yml) 每 8 小时检查上游最新稳定版 Release，计划时间为北京时间每日 00:29、08:29、16:29（UTC 00:29、08:29、16:29）。GitHub 定时任务可能延迟。仅当对应版本尚未完整发布两个架构的包时才构建；草稿和预发布版本不参与同步。打包文件推送到 `main` 或手动运行时也执行同一检查，已发布的版本跳过构建。手动运行可填 `upstream_tag`，例如 `v2026.12.07.0`；留空选择最新稳定版。发布标签为 `arch-v<上游版本>-<pkgrel>`，发布资产包含两个架构的包、校验清单和构建使用的 PKGBUILD。
 
 构建脚本从 GitHub Release API 读取 SHA-256，拒绝缺失校验和、重复资产和非官方地址，再由 `makepkg` 验证下载内容。两个架构都在 Arch Linux 容器中重新打包，不需要执行 ARM 二进制。应用文件保留在 `/opt/DeepSeek Harness Uncensored`，Chromium 沙箱保留所需权限。
+
+fork 默认跳过 [E2E (real DeepSeek API)](../../.github/workflows/e2e.yml)，打包不需要 API 密钥。如需运行真实 API 测试，在仓库 Actions 配置中设置变量 `DSH_RUN_REAL_API_E2E=true`，并添加 Secret `DEEPSEEK_API_KEY_EXTERNAL`；启用后缺少密钥仍会导致预检失败。
 
 ## 本地打包
 

@@ -14,7 +14,7 @@ on:
         required: false
         default: ''
   schedule:
-    - cron: '29 2 * * *'
+    - cron: '29 */8 * * *'
 
 permissions:
   contents: read
@@ -59,19 +59,19 @@ jobs:
           [[ "$pkgrel" =~ ^[0-9]+$ ]]
           release_tag="arch-v$VERSION-$pkgrel"
           echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > published.json
-            if jq -e --arg tag "$release_tag" --arg version "$VERSION-$pkgrel" '
-              any(.[]; .tag_name == $tag and .draft == false and
-                ([.assets[].name] |
-                  index("deepseek-harness-uncensored-bin-" + $version + "-x86_64.pkg.tar.zst") != null and
-                  index("deepseek-harness-uncensored-bin-" + $version + "-aarch64.pkg.tar.zst") != null))
-              ' published.json; then
-              echo 'build=false' >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > published.json
+          if jq -e --arg tag "$release_tag" --arg version "$VERSION-$pkgrel" '
+            any(.[]; .tag_name == $tag and .draft == false and .prerelease == false and
+              ([.assets[] | select(.state == "uploaded" and .size > 0) | .name] |
+                index("deepseek-harness-uncensored-bin-" + $version + "-x86_64.pkg.tar.zst") != null and
+                index("deepseek-harness-uncensored-bin-" + $version + "-aarch64.pkg.tar.zst") != null))
+            ' published.json; then
+            echo 'build=false' >> "$GITHUB_OUTPUT"
+            echo "Stable upstream $VERSION is already packaged as $release_tag; skipped rebuild." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           echo 'build=true' >> "$GITHUB_OUTPUT"
+          echo "Packaging stable upstream $VERSION as $release_tag." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7.0.1
         if: steps.existing.outputs.build == 'true'
         with:
